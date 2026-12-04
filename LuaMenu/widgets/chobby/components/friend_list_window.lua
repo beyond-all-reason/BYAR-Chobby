@@ -187,6 +187,30 @@ function FriendListWindow:OnUnfriendByID(userID, userName)
 	WG.Chobby.Configuration:SetFriendPinned(userID, false)
 end
 
+function FriendListWindow:OnFriendListByID(friendIDs)
+	if not ChobbyReady() or type(friendIDs) ~= "table" then
+		return
+	end
+	local friendSet = {}
+	for _, userID in ipairs(friendIDs) do
+		friendSet[tostring(userID)] = true
+	end
+
+	local configuration = WG.Chobby.Configuration
+	local pins = {}
+	local removed = false
+	for userID, pinned in pairs(configuration.pinnedFriends) do
+		if friendSet[tostring(userID)] then
+			pins[userID] = pinned
+		else
+			removed = true
+		end
+	end
+	if removed then
+		configuration:SetConfigValue("pinnedFriends", pins)
+	end
+end
+
 function FriendListWindow:OnFriendList(friends)
 	if not ChobbyReady() then
 		return
@@ -481,6 +505,7 @@ function FriendListWindow:init(parent)
 	lobby:AddListener("OnRemoveUser",                      function(listener, ...) self:OnRemoveUser(...) end)
 	lobby:AddListener("OnFriend",                          function(listener, ...) self:OnFriend(...) end)
 	lobby:AddListener("OnUnfriendByID",                    function(listener, ...) self:OnUnfriendByID(...) end)
+	lobby:AddListener("OnFriendListByID",                  function(listener, ...) self:OnFriendListByID(...) end)
 	lobby:AddListener("OnFriendRequest",                   function(listener, ...) self:OnFriendRequest(...) end)
 	lobby:AddListener("OnRemoveFriendRequestByID",         function(listener, ...) self:RemoveFriendRequestByID(...) end)
 	lobby:AddListener("OnAccepted",                        function(listener, ...) self:OnAccepted(...) end)
