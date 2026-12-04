@@ -18,40 +18,108 @@ end
 --------------------------------------------------------------------------------
 --------------------------------------------------------------------------------
 -- Initialization
-local IMG_SUPERANNOUNCE = LUA_DIRNAME .. "images/welcomepanel/Commanders _Down_Under.png"
-local doNotAskAgainValue = "cdu2026" -- change this for new announcement
-
 local enableAnnouncement = true -- this is the actual enable/disable switch
--- The date from whichforth this announcement is meant to be visbile
--- So that you may make once ahead of time
-local announceDate = {0, 0, 0, 1, 7, 2026} -- second, minute, hour, day, month, year (UTC)
-local announceEndDate = {0, 0, 0, 25, 10, 2026} -- stop showing when event starts (25 Oct 11:00 AEDT)
+
+-- The announcement runs in phases. Each phase has its own doNotAskAgain key,
+-- so closing or opting out of one phase does not hide the next one.
+-- Dates are second, minute, hour, day, month, year (UTC).
+-- Text fits ~8 lines of ~70 characters; every " \n" is a line too.
+-- Buttons stack bottom-up above the Close row; the first one is the main call to action.
+local phases = {
+	{
+		doNotAskAgainValue = "omegaseries5_2026",
+		startDate = {0, 0, 0, 2, 11, 2026},
+		endDate = {0, 0, 22, 5, 11, 2026}, -- registration deadline
+		title = "Omega Series 5v5 Tournament #5",
+		subtitle = "Last week to register!",
+		image = "images/welcomepanel/omegaseries5.png",
+		imageAspect = 267 / 1280,
+		text = "Assemble your squad, sharpen your strategies, and claim glory in the fifth edition"
+			.. " of the BAR Omega Series!"
+			.. " \n" .. " \n"
+			.. "Registration closes: Thu 5 Nov, 22:00 UTC"
+			.. " \n"
+			.. "Swiss Stage: Sat 7 Nov, 15:00 UTC"
+			.. " \n"
+			.. "Playoffs & Finals: Sun 8 Nov, 15:00 UTC"
+			.. " \n"
+			.. "Prize pool: $1100, thanks to our awesome donors!",
+		buttons = {
+			{caption = "Register Your Team", url = "https://apm.bar/tournaments/omega-series-5"},
+			{caption = "Join the Tournament Discord", url = "https://discord.gg/YPdBqtwh5"},
+		},
+	},
+	{
+		doNotAskAgainValue = "omegaseries5_live_day1",
+		startDate = {0, 0, 15, 7, 11, 2026},
+		endDate = {0, 0, 20, 7, 11, 2026},
+		title = "Omega Series #5 is LIVE!",
+		subtitle = "Day 1: Swiss Stage",
+		image = "images/welcomepanel/omegaseries5.png",
+		imageAspect = 267 / 1280,
+		text = "The fifth edition of the BAR Omega Series is on right now: 16 teams battle it out"
+			.. " in the 5v5 Swiss Stage for a spot in tomorrow's playoffs."
+			.. " \n" .. " \n"
+			.. "Tune in live, cast by Lostdeadman and lJademl!"
+			.. " \n" .. " \n"
+			.. "Playoffs & Finals: Sun 8 Nov, 15:00 UTC",
+		buttons = {
+			{caption = "Watch on Twitch", url = "https://www.twitch.tv/beyondallreasonofficial"},
+			{caption = "Watch on YouTube", url = "https://www.youtube.com/BeyondAllReason"},
+		},
+	},
+	{
+		doNotAskAgainValue = "omegaseries5_live_day2",
+		startDate = {0, 0, 15, 8, 11, 2026},
+		endDate = {0, 0, 20, 8, 11, 2026},
+		title = "Omega Series #5 Finals are LIVE!",
+		subtitle = "Day 2: Playoffs & Grand Finals",
+		image = "images/welcomepanel/omegaseries5.png",
+		imageAspect = 267 / 1280,
+		text = "The top 8 teams fight for the title and the $1100 prize pool: Bo3 quarterfinals"
+			.. " and semifinals, then a Bo5 grand final."
+			.. " \n" .. " \n"
+			.. "Tune in live, cast by Lostdeadman and lJademl!",
+		buttons = {
+			{caption = "Watch on Twitch", url = "https://www.twitch.tv/beyondallreasonofficial"},
+			{caption = "Watch on YouTube", url = "https://www.youtube.com/BeyondAllReason"},
+		},
+	},
+}
 
 -- Country gate. The lobby server hands us an ISO country code per user (ADDUSER),
 -- so we can restrict an announcement to a region. Set to nil to show it to everyone.
 -- Players whose country the server does not know are treated as not matching.
-local allowedCountries = {
-	AU = true,
-	NZ = true,
-}
+local allowedCountries = nil
 
 -- shoutout to PTAQ for breaking things
-announceDate = {
-	math.min(math.max(1, announceDate[1] or 0), 60),
-	math.min(math.max(1, announceDate[2] or 0), 60),
-	math.min(math.max(1, announceDate[3] or 0), 24),
-	math.min(math.max(1, announceDate[4] or 0), 28), -- no way am i checking how this handles 31 in a 28 day month
-	math.min(math.max(1, announceDate[5] or 0), 12),
-	math.min(math.max(2024, announceDate[6] or 0), 2077)
-}
-announceEndDate = {
-	math.min(math.max(1, announceEndDate[1] or 0), 60),
-	math.min(math.max(1, announceEndDate[2] or 0), 60),
-	math.min(math.max(1, announceEndDate[3] or 0), 24),
-	math.min(math.max(1, announceEndDate[4] or 0), 28),
-	math.min(math.max(1, announceEndDate[5] or 0), 12),
-	math.min(math.max(2024, announceEndDate[6] or 0), 2077)
-}
+local function ClampDate(date)
+	return {
+		math.min(math.max(1, date[1] or 0), 60),
+		math.min(math.max(1, date[2] or 0), 60),
+		math.min(math.max(1, date[3] or 0), 24),
+		math.min(math.max(1, date[4] or 0), 28), -- no way am i checking how this handles 31 in a 28 day month
+		math.min(math.max(1, date[5] or 0), 12),
+		math.min(math.max(2024, date[6] or 0), 2077)
+	}
+end
+
+for i = 1, #phases do
+	phases[i].startDate = ClampDate(phases[i].startDate)
+	phases[i].endDate = ClampDate(phases[i].endDate)
+end
+
+local function GetActivePhase()
+	for i = 1, #phases do
+		local phase = phases[i]
+		-- copies: GetTimeDifferenceTable overwrites the tables it is given
+		local _, startIsInTheFuture = Spring.Utilities.GetTimeDifferenceTable({unpack(phase.startDate)})
+		local _, endIsInTheFuture = Spring.Utilities.GetTimeDifferenceTable({unpack(phase.endDate)})
+		if not startIsInTheFuture and endIsInTheFuture then
+			return phase
+		end
+	end
+end
 
 local function InAllowedCountry()
 	if not allowedCountries then
@@ -71,7 +139,12 @@ end
 local function SuperAnnouncePopup()
 	local Configuration = WG.Chobby.Configuration
 
-	if enableAnnouncement == false or Configuration.supperAnnouncementKey == doNotAskAgainValue then
+	if enableAnnouncement == false then
+		return
+	end
+
+	local phase = GetActivePhase()
+	if not phase or Configuration.supperAnnouncementKey == phase.doNotAskAgainValue then
 		return
 	end
 
@@ -79,31 +152,35 @@ local function SuperAnnouncePopup()
 		return
 	end
 
-	local _, startIsInTheFuture = Spring.Utilities.GetTimeDifferenceTable(announceDate)
-	if startIsInTheFuture then
-		return
-	end
-
-	local _, endIsInTheFuture = Spring.Utilities.GetTimeDifferenceTable(announceEndDate)
-	if not endIsInTheFuture then
-		return
-	end
-
 	local width, height = Spring.GetViewSizes()
 
-	-- The banner art is 2:1 and spans the full window, so it is 'winW / 2' tall on
-	-- its own. That makes the window tall, so clamp to the viewport and let the
-	-- banner shrink first on short screens rather than pushing content off-window.
-	local winW = math.min(880, width - 60)
-	local winH = math.min(1026, height - 40)
+	-- The banner art spans the full window. Size the window to fit it, clamped to
+	-- the viewport, and let the banner shrink first on short screens rather than
+	-- pushing content off-window.
+	local imageFile = phase.image and (LUA_DIRNAME .. phase.image)
+	local hasImage = imageFile and VFS.FileExists(imageFile)
+	local BANNER_ASPECT = hasImage and (phase.imageAspect or 0.5) or 0
 
-	local BOTTOM_STACK = 232 -- everything from the Get Tickets button down
+	-- Buttons stack upwards from just above the Close row, main call to action on top.
+	local buttons = phase.buttons or {}
+	local BUTTON_GAP = 10
+	local buttonBottoms = {}
+	local stackTop = 78
+	for i = #buttons, 1, -1 do
+		buttonBottoms[i] = stackTop
+		stackTop = stackTop + (i == 1 and 58 or 46) + BUTTON_GAP
+	end
+
+	local BOTTOM_STACK = #buttons > 0 and stackTop or 70 -- everything from the top button (or Close) down
 	local HEADER_H = 128     -- title + subtitle
-	local TEXT_GAP = 24      -- breathing room between description and Get Tickets
+	local TEXT_GAP = 24      -- breathing room between description and the buttons
 
 	local TEXT_H = 192 -- 8 lines at font 3, never squeezed below this
 
-	local bannerH = math.floor((winW - 24) / 2)
+	local winW = math.min(880, width - 60)
+	local bannerH = math.floor((winW - 24) * BANNER_ASPECT)
+	local winH = math.min(HEADER_H + bannerH + 22 + TEXT_H + TEXT_GAP + BOTTOM_STACK, height - 40)
+
 	local maxBannerH = winH - BOTTOM_STACK - HEADER_H - TEXT_GAP - TEXT_H - 22
 	if bannerH > maxBannerH then
 		bannerH = math.max(120, maxBannerH)
@@ -134,7 +211,7 @@ local function SuperAnnouncePopup()
 		height = 48,
 		objectOverrideFont = WG.Chobby.Configuration:GetFont(6),
 		objectOverrideHintFont = WG.Chobby.Configuration:GetFont(6),
-		caption = "Commanders Down Under",
+		caption = phase.title,
 		parent = superAnnounceWindow
 	}
 
@@ -147,19 +224,19 @@ local function SuperAnnouncePopup()
 		height = 26,
 		objectOverrideFont = WG.Chobby.Configuration:GetFont(2),
 		objectOverrideHintFont = WG.Chobby.Configuration:GetFont(2),
-		caption = "Australia's first ever Beyond All Reason tournament",
+		caption = phase.subtitle or "",
 		parent = superAnnounceWindow
 	}
 
 	-- Banner. Full window width, no side margins, so the art is not letterboxed.
-	if VFS.FileExists(IMG_SUPERANNOUNCE) then
+	if hasImage then
 		Image:New {
 			x = 0,
 			right = 0,
 			y = HEADER_H,
 			height = bannerH,
 			keepAspect = true,
-			file = IMG_SUPERANNOUNCE,
+			file = imageFile,
 			parent = superAnnounceWindow
 		}
 	else
@@ -175,15 +252,7 @@ local function SuperAnnouncePopup()
 		height = textH,
 		objectOverrideFont = WG.Chobby.Configuration:GetFont(3),
 		objectOverrideHintFont = WG.Chobby.Configuration:GetFont(3),
-		text = "Sunday 25 October 2026, 11:00 - 21:45 AEDT"
-			.. " \n"
-			.. "Fortress Sydney - Chippendale, NSW"
-			.. " \n" .. " \n"
-			.. "A seeded 1v1 Swiss bracket, open to every skill level, with a $300+ prize pool"
-			.. " supported by Fortress and the Beyond All Reason team."
-			.. " \n" .. " \n"
-			.. "Tickets include 10% off food and drink at Fortress Sydney from 22-25 October,"
-			.. " plus a free 1-hour LAN Lounge pass.",
+		text = phase.text,
 		parent = superAnnounceWindow
 	}
 
@@ -191,54 +260,26 @@ local function SuperAnnouncePopup()
 		superAnnounceWindow:Dispose()
 	end
 
-	-- Main call to action
-	Button:New {
-		x = "22%",
-		right = "22%",
-		bottom = 174,
-		height = 58,
-		caption = "Get Tickets",
-		objectOverrideFont = WG.Chobby.Configuration:GetFont(4),
-		classname = "action_button",
-		padding = {2, 4, 4, 4},
-		OnClick = {
-			function()
-				WG.BrowserHandler.OpenUrl("https://events.humanitix.com/commanders-down-under")
-			end
-		},
-		parent = superAnnounceWindow
-	}
-
-	Button:New {
-		x = "17%",
-		right = "17%",
-		bottom = 118,
-		height = 46,
-		caption = "Join the CDU Discord",
-		objectOverrideFont = WG.Chobby.Configuration:GetFont(3),
-		classname = "option_button",
-		padding = {2, 4, 4, 4},
-		OnClick = {
-			function()
-				WG.BrowserHandler.OpenUrl("https://discord.gg/YAcNP5MjEn")
-			end
-		},
-		parent = superAnnounceWindow
-	}
-
-	-- Region note. Labels autosize to their text, so keep it well clear of the
-	-- button above rather than trusting the declared height.
-	Label:New {
-		x = 0,
-		width = winW - 35,
-		align = "center",
-		bottom = 64,
-		height = 28,
-		objectOverrideFont = WG.Chobby.Configuration:GetFont(1),
-		objectOverrideHintFont = WG.Chobby.Configuration:GetFont(1),
-		caption = "Special announcement visible to AU/NZ players only",
-		parent = superAnnounceWindow
-	}
+	for i = 1, #buttons do
+		local button = buttons[i]
+		local isMain = (i == 1)
+		Button:New {
+			x = isMain and "22%" or "17%",
+			right = isMain and "22%" or "17%",
+			bottom = buttonBottoms[i],
+			height = isMain and 58 or 46,
+			caption = button.caption,
+			objectOverrideFont = WG.Chobby.Configuration:GetFont(isMain and 4 or 3),
+			classname = isMain and "action_button" or "option_button",
+			padding = {2, 4, 4, 4},
+			OnClick = {
+				function()
+					WG.BrowserHandler.OpenUrl(button.url)
+				end
+			},
+			parent = superAnnounceWindow
+		}
+	end
 
 	-- Close button
 	Button:New {
@@ -263,13 +304,13 @@ local function SuperAnnouncePopup()
 		boxalign = "right",
 		boxsize = 20,
 		caption = "Do not notify again",
-		checked = Configuration.supperAnnouncementKey == doNotAskAgainValue or false,
+		checked = Configuration.supperAnnouncementKey == phase.doNotAskAgainValue or false,
 		objectOverrideFont = WG.Chobby.Configuration:GetFont(2),
 		parent = superAnnounceWindow,
 		OnClick = {
 			function (obj)
 				if obj.checked then
-					Configuration:SetConfigValue("supperAnnouncementKey", doNotAskAgainValue)
+					Configuration:SetConfigValue("supperAnnouncementKey", phase.doNotAskAgainValue)
 				end
 			end
 		}

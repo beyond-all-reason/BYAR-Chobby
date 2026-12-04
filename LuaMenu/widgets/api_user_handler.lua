@@ -257,6 +257,9 @@ local function LoadOpenSkillSnapshot()
 	openSkillLoadFailed = false
 	openSkillLoading = false
 	WG.OpenSkillCache = openSkillCache
+	if WG.BattleListWindowHolder and WG.BattleListWindowHolder.OnOpenSkillSnapshotReady then
+		WG.BattleListWindowHolder.OnOpenSkillSnapshotReady()
+	end
 	end)
 	local ok, err = coroutine.resume(openSkillLoadCo, OPEN_SKILL_LINES_PER_STEP)
 	if not ok then
@@ -268,17 +271,6 @@ local function LoadOpenSkillSnapshot()
 end
 
 local function ResolveSnapshotColumns(battle)
-	local ratingType = battle and battle.ratingType
-	if ratingType == "Duel" then
-		return "duel_skill", "duel_skill_un"
-	elseif ratingType == "FFA" then
-		return "ffa_skill", "ffa_skill_un"
-	elseif ratingType == "Small Team" then
-		return "small_team_skill", "small_team_skill_un"
-	elseif ratingType == "Large Team" then
-		return "team_skill", "team_skill_un"
-	end
-
 	if battle and battle.teamSize and battle.nbTeams then
 		local teamSize = tonumber(battle.teamSize)
 		local nbTeams = tonumber(battle.nbTeams)
@@ -287,6 +279,9 @@ local function ResolveSnapshotColumns(battle)
 				return "duel_skill", "duel_skill_un"
 			elseif teamSize == 1 and nbTeams > 2 then
 				return "ffa_skill", "ffa_skill_un"
+			elseif nbTeams > 2 then
+				-- Team FFA (e.g. 2v2v2v2): uses large-team OS for balancing
+				return "team_skill", "team_skill_un"
 			elseif teamSize <= 5 then
 				return "small_team_skill", "small_team_skill_un"
 			else
@@ -542,7 +537,7 @@ local function GetUserComboBoxOptions(userName, isInBattle, control, showTeamCol
 																													comboOptions[#comboOptions + 1] = "Add Bonus" end
 	if (iAmBoss or (iPlay and not bossed)) and not bs.aiLib and isInBattle and not bs.isSpectator then								comboOptions[#comboOptions + 1] = "Force Spectator" end
 	if (iAmBoss or (iPlay and not bossed)) and not itsme and not info.isBot and isInBattle and not bs.aiLib then						comboOptions[#comboOptions + 1] = "Kickban" end
-	if bs.aiLib then																								comboOptions[#comboOptions + 1] = "Clone AI" end
+	if bs.aiLib and (iPlay or control.isSingleplayer) then															comboOptions[#comboOptions + 1] = "Clone AI" end
 	if bs.aiLib and bs.owner == myUserName and isInBattle then														comboOptions[#comboOptions + 1] = "Remove" end
 	if not itsme and not info.isBot and not bs.aiLib then															comboOptions[#comboOptions + 1] = "Report User" end
 	if not (info.isBot or bs.aiLib) then																			comboOptions[#comboOptions + 1] = "Add Player Notes" end
@@ -2281,6 +2276,10 @@ function userHandler.GetSnapshotSkillValue(userID, battle)
 		adjusted = 0
 	end
 	return adjusted
+end
+
+function userHandler.IsOpenSkillSnapshotReady()
+	return openSkillLoaded
 end
 
 local function _GetUser(userList, userName, opts)
