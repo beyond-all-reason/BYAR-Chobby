@@ -19,6 +19,13 @@ local welcomePanelItems = {
     },
 
     {
+        Header = "⚖️ December Balance Patch + Tractor Beams",
+        Text = "Splash falloff and knockback are now standardised across weapons, with rebalances for T2 artillery, Tzar & Fatboy, T3 units and the big T2 ships. Minelayers can now reclaim." .. " \n" .. " \n" .. "New experimental modoption: Tractor Beams. Air transports load and unload with a tractor beam and carry several units at once. Try it and tell us what you think!" .. " \n",
+        Url = "https://www.beyondallreason.info/microblogs/215",
+        UrlText = "Read the patch notes",
+    },
+
+    {
         Header = "Engine Update: Recoil 2026.09.02",
         Text = "Mostly dev-facing features, plus stability improvements and fixes to unit behaviour, targeting and pathfinding: ships no longer get stuck around underwater structures, units stop stalling behind hills, and attack queues behave." .. " \n" .. " \n" .. "Fewer crashes and desyncs too. Please report any new issues you run into!" .. " \n",
         Url = "https://www.beyondallreason.info/microblogs/214",
