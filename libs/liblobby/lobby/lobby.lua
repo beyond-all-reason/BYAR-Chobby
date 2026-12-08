@@ -860,6 +860,9 @@ function Lobby:_OnFriendListByID(friendIDs)
 			self:_OnUnfriendByID(userID)
 		end
 	end
+	-- Report the complete server list even after a fresh login, when there are
+	-- no cached friends to generate individual OnUnfriendByID events.
+	self:_CallListeners("OnFriendListByID", friendIDs)
 end
 
 function Lobby:_OnFriendRequest(userName, userID)
