@@ -779,6 +779,10 @@ end
 local function MakeScenarioScrollPanelChildren()
 	-- reloadcount = reloadcount + 1
 
+	if not scenarioScrollPanel then
+		return
+	end
+	
 	local Configuration = WG.Chobby.Configuration
 
 	for i = #scenarioScrollPanel.children, 1, -1 do
