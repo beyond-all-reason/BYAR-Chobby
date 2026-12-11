@@ -190,6 +190,9 @@ local function applyPreset(presetName, progressCallback, cancelToken)
 				battlestatusoptions.handicap = value.handicap
 				battleLobby:AddAi(key, value.aiLib, value.allyNumber, value.aiVersion, value.aiOptions,
 					battlestatusoptions)
+				if multiplayer and type(value.aiOptions) == "table" then
+					battleLobby:SayBattle("!aiProfile " .. key .. " " .. Json.encode(value.aiOptions))
+				end
 				if (multiplayer) and battlestatusoptions.handicap then
 					local isBoss = battle.bossed
 					if isBoss and isBoss == true then
