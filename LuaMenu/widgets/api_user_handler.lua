@@ -1663,6 +1663,9 @@ local function GetUserControls(userName, opts)
 										aiSettings.battleStatusOptions
 									)
 
+									if not isSingleplayer and type(aiSettings.aiOptions) == "table" then
+										lobby:SayBattle("!aiProfile " .. aiName .. " " .. Json.encode(aiSettings.aiOptions))
+									end
 									if not isSingleplayer and aiSettings.battleStatusOptions.handicap and aiSettings.battleStatusOptions.handicap ~= 0 then
 										lobby:SayBattle("!force " .. aiName .. " bonus ".. tostring(aiSettings.battleStatusOptions.handicap))
 									end
