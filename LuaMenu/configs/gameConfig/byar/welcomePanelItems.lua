@@ -26,13 +26,6 @@ local welcomePanelItems = {
     },
 
     {
-        Header = "Engine Update: Recoil 2026.09.02",
-        Text = "Mostly dev-facing features, plus stability improvements and fixes to unit behaviour, targeting and pathfinding: ships no longer get stuck around underwater structures, units stop stalling behind hills, and attack queues behave." .. " \n" .. " \n" .. "Fewer crashes and desyncs too. Please report any new issues you run into!" .. " \n",
-        Url = "https://www.beyondallreason.info/microblogs/214",
-        UrlText = "Read the changelog",
-    },
-
-    {
         Header = "Help Keep BAR Clean - Join the Overwatch Team!",
         Text = "As BAR grows, so does the need for solid community moderation. We're looking for reliable, level-headed players to join the Overwatch Team—a trusted group that helps review reports, flag issues, and keep things fair.".." \n".." \n".."If you're active and care about a respectful game space, we'd love your help!".." \n".." \n",
         Image = "LuaMenu/images/welcomepanel/overwatch.png",
