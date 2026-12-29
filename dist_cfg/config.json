@@ -283,7 +283,7 @@
         "MouseDragScrollThreshold": 0.3,
         "MoveWarnings": 0,
         "MSAA": 1,
-        "MSAALevel": 4,
+        "MSAALevel": 2,
         "NormalMapping": 1,
         "ReconnectTimeout": 0,
         "Roam": 1,
