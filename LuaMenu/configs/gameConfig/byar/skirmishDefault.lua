@@ -26,10 +26,10 @@ if randomSkirmishEnabled == 1 and simpleSkirmishEnabled == 0 then
 			local enemyAI = {}
 			local friendlyAI = {}
 			for i = 1,teamSizes do
-				local randomAIList = {"SimpleAI", "BARb"}
+				local randomAIList = {"SimpleAIEasy", "BARb"}
 				local randomAI = randomAIList[math.random(1,#randomAIList)]
 				if i == 1 then
-					enemyAI[#enemyAI+1] = {shortName = "SimpleAI"}
+					enemyAI[#enemyAI+1] = {shortName = "SimpleAIEasy"}
 				else
 					friendlyAI[#friendlyAI+1] = {shortName = randomAI}
 					enemyAI[#enemyAI+1] = {shortName = randomAI}

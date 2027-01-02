@@ -5734,6 +5734,10 @@ function BattleRoomWindow.GetSingleplayerControl(setupData)
 							return counter
 						end
 
+						if WG.Chobby.Configuration.gameConfig.GetPlayableAi then
+							shortName = WG.Chobby.Configuration.gameConfig.GetPlayableAi(shortName, singleplayerGame)
+						end
+
 						local fullName = shortName
 						if version then
 							fullName = fullName .. " " .. version

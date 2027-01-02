@@ -270,6 +270,11 @@ function skirmishSetupData.ApplyFunction(battleLobby, pageChoices)
 	-- Regular AI games
 	local aiName = "BARbarianAI"
 	local displayName = aiName
+	local beginnerAi = nil
+	if pageConfig[2].options[difficulty] == "Beginner" then
+		local gameName = battleLobby:GetBattle(battleLobby:GetMyBattleID()).gameName
+		beginnerAi = WG.Chobby.Configuration.gameConfig.GetPlayableAi("SimpleAIEasy", gameName)
+	end
 	local aiNumber = 1
 
 	local function addAIs(count, allyNumber)
@@ -281,8 +286,8 @@ function skirmishSetupData.ApplyFunction(battleLobby, pageChoices)
 				allyNumber = allyNumber,
 				side = 2,
 			}
-			if pageConfig[2].options[difficulty] == "Beginner" then
-				battleLobby:AddAi("SimpleAI" .. "(" .. aiNumber .. ")", "SimpleAI", allyNumber, nil, nil, battleStatusOptions)
+			if beginnerAi then
+				battleLobby:AddAi(beginnerAi .. "(" .. aiNumber .. ")", beginnerAi, allyNumber, nil, nil, battleStatusOptions)
 			elseif pageConfig[2].options[difficulty] == "Expert" then
 				battleLobby:AddAi(displayName .. "(" .. aiNumber .. ")", "BARb", allyNumber, nil, {profile = "hard_aggressive"}, battleStatusOptions)
 			else
